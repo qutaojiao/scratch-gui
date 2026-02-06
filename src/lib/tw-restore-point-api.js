@@ -4,7 +4,7 @@ import JSZip from 'jszip';
 const DATABASE_NAME = 'TW_AutoSave';
 const DATABASE_VERSION = 1;
 const STORE_NAME = 'project';
-
+ 
 let _db;
 
 const openDB = () => {
@@ -45,7 +45,7 @@ const save = async vm => {
     // To save a project, we will get all the assets inside it and save them to IDB.
     // We will not actually generate a zip as that is slow.
     const files = vm.saveProjectSb3DontZip();
-    const db = await openDB();
+    const db = await openDB(); 
     return new Promise((resolve, reject) => {
         const transaction = db.transaction(STORE_NAME, 'readwrite');
         transaction.onerror = () => {

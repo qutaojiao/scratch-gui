@@ -44,7 +44,26 @@ const vmManagerHOC = function (WrappedComponent) {
             // and they weren't both that way until now... load project!
             if (this.props.isLoadingWithId && this.props.fontsLoaded &&
                 (!prevProps.isLoadingWithId || !prevProps.fontsLoaded)) {
-                this.loadProject();
+
+                    const result = new URLSearchParams(location.search);
+                    let _projectTitle=result.get('id');
+
+                    // 从 localStorage 获取正在编辑中的项目id
+                    var editingID = localStorage.getItem("editingID");
+                    
+                    // 如果没有_projectTitle则只加载默认的程序
+                    if(_projectTitle === null && editingID === null){
+                        this.loadProject();
+                        // // 是否是嵌入模式:false true
+                        // let embedMode=window.location.href.includes("embed.html");
+                        // if(embedMode){
+                            // 显示保存的按钮
+                            let menuButton = document.querySelector('.save-to-yun');
+                            menuButton.style.display = 'block';
+                        // }
+                    }
+
+                
             }
             // Start the VM if entering editor mode with an unstarted vm
             if (!this.props.isPlayerOnly && !this.props.isStarted) {

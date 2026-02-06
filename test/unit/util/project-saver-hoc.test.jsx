@@ -24,7 +24,7 @@ describe('projectSaverHOC', () => {
                 }
             },
             locales: {
-                locale: 'en'
+                locale: 'zh-cn'
             }
         });
         vm = new VM();

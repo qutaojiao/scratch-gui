@@ -9,7 +9,7 @@ const showSaveFilePicker = fileName => window.showSaveFilePicker({
                 'application/x.scratch.sb3': '.sb3'
             }
         }
-    ],
+    ], 
     excludeAcceptAllOption: true
 });
 

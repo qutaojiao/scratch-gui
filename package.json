@@ -4,8 +4,8 @@
   "description": "GraphicaL User Interface for creating and running Scratch 3.0 projects",
   "main": "./dist/scratch-gui.js",
   "scripts": {
-    "build": "npm run clean && webpack --colors --bail",
-    "clean": "rimraf ./build && mkdirp build && rimraf ./dist && mkdirp dist",
+    "build": "npm run clean && webpack --mode production --colors --bail --output-path /Users/sugar/go/src/makersns/static/plugins/scratch",
+    "clean": "rimraf /Users/sugar/go/src/makersns/static/plugins/scratch && mkdirp /Users/sugar/go/src/makersns/static/plugins/scratch && rimraf ./dist && mkdirp dist",
     "deploy": "touch build/.nojekyll && gh-pages -t -d build -m \"[skip ci] Build for $(git log --pretty=format:%H -n1)\"",
     "prune": "./prune-gh-pages.sh",
     "i18n:push": "tx-push-src scratch-editor interface translations/en.json",
@@ -27,6 +27,7 @@
     "url": "git+ssh://git@github.com/LLK/scratch-gui.git"
   },
   "dependencies": {
+    "@turbowarp/scratch-l10n": "^3.999.20221007210204",
     "arraybuffer-loader": "^1.0.6",
     "autoprefixer": "^9.0.1",
     "base64-loader": "1.0.0",
@@ -78,7 +79,6 @@
     "redux-throttle": "0.1.1",
     "scratch-audio": "git+https://github.com/TurboWarp/scratch-audio.git#develop",
     "scratch-blocks": "git+https://github.com/TurboWarp/scratch-blocks.git#develop-builds",
-    "@turbowarp/scratch-l10n": "^3.999.20221007210204",
     "scratch-paint": "git+https://github.com/TurboWarp/scratch-paint.git#develop",
     "scratch-render": "git+https://github.com/TurboWarp/scratch-render.git#develop",
     "scratch-render-fonts": "1.0.0-prerelease.20210401210003",

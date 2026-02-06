@@ -47,11 +47,12 @@ import runAddons from '../addons/entry';
 
 import styles from './interface.css';
 
-if (window.parent !== window) {
-    // eslint-disable-next-line no-alert
-    alert('This page is embedding TurboWarp in a way that is unsupported and will cease to function in the near future. Please read https://docs.turbowarp.org/embedding');
-    throw new Error('Invalid embed');
-}
+// 注释掉设置为可以嵌入到iframe
+// if (window.parent !== window) {
+//     // eslint-disable-next-line no-alert
+//     alert('This page is embedding TurboWarp in a way that is unsupported and will cease to function in the near future. Please read https://docs.turbowarp.org/embedding');
+//     throw new Error('Invalid embed');
+// }
 
 let announcement = null;
 if (process.env.ANNOUNCEMENT) {

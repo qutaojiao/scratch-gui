@@ -21,7 +21,8 @@ const TWSaveStatus = ({
                 onClick={smartSave}
                 className={styles.saveNow}
             >
-                {fileHandle ? (
+                {/* 默认提示保存到电脑 */}
+                {/* {fileHandle ? (
                     <FormattedMessage
                         defaultMessage="Save as {file}"
                         description="Menu bar item to save project to an existing file on the user's computer"
@@ -32,11 +33,11 @@ const TWSaveStatus = ({
                     />
                 ) : (
                     <FormattedMessage
-                        defaultMessage="Save to your computer"
+                        defaultMessage="保存项目"
                         description="Menu bar item for downloading a project to your computer"
-                        id="gui.menuBar.downloadToComputer"
+                        id="gui.menuBar.downloadToComputer2"
                     />
-                )}
+                )} */}
             </div>
         )}</SB3Downloader>
     ));

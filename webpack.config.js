@@ -2,6 +2,8 @@ const defaultsDeep = require('lodash.defaultsdeep');
 var path = require('path');
 var webpack = require('webpack');
 
+process.env.NODE_ENV = 'production';
+
 // Plugins
 var CopyWebpackPlugin = require('copy-webpack-plugin');
 var HtmlWebpackPlugin = require('html-webpack-plugin');
@@ -28,7 +30,8 @@ const base = {
     mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',
     devtool: process.env.SOURCEMAP ? process.env.SOURCEMAP : process.env.NODE_ENV === 'production' ? false : 'cheap-module-source-map',
     devServer: {
-        contentBase: path.resolve(__dirname, 'build'),
+        // contentBase: path.resolve(__dirname, '/Users/sugar/temporaryFolder/electron-quick-start-dist/public/body/plugins/scratch'),
+        contentBase: path.resolve(__dirname, '/Users/sugar/go/src/makersns/static/plugins/scratch'),
         host: '0.0.0.0',
         compress: true,
         port: process.env.PORT || 8601,
@@ -123,7 +126,8 @@ module.exports = [
             'credits': './src/playground/credits/credits.jsx'
         },
         output: {
-            path: path.resolve(__dirname, 'build')
+            // path: path.resolve(__dirname, '/Users/sugar/temporaryFolder/electron-quick-start-dist/public/body/plugins/scratch')
+            path: path.resolve(__dirname, '/Users/sugar/go/src/makersns/static/plugins/scratch')
         },
         module: {
             rules: base.module.rules.concat([
@@ -144,6 +148,11 @@ module.exports = [
                 maxInitialRequests: 5
             }
         },
+        performance: {
+            maxAssetSize: 100000000, // 1MB
+            maxEntrypointSize: 100000000, // 1MB
+            hints: 'warning'
+        },
         plugins: base.plugins.concat([
             new webpack.DefinePlugin({
                 'process.env.NODE_ENV': '"' + process.env.NODE_ENV + '"',
@@ -157,28 +166,28 @@ module.exports = [
                 chunks: ['editor'],
                 template: 'src/playground/index.ejs',
                 filename: 'editor.html',
-                title: 'TurboWarp - Run Scratch projects faster',
+                title: 'MakerSNS -  Run Scratch projects faster',
                 ...htmlWebpackPluginCommon
             }),
             new HtmlWebpackPlugin({
                 chunks: ['player'],
                 template: 'src/playground/index.ejs',
                 filename: 'index.html',
-                title: 'TurboWarp - Run Scratch projects faster',
+                title: 'MakerSNS -  Run Scratch projects faster',
                 ...htmlWebpackPluginCommon
             }),
             new HtmlWebpackPlugin({
                 chunks: ['fullscreen'],
                 template: 'src/playground/index.ejs',
                 filename: 'fullscreen.html',
-                title: 'TurboWarp - Run Scratch projects faster',
+                title: 'MakerSNS -  Run Scratch projects faster',
                 ...htmlWebpackPluginCommon
             }),
             new HtmlWebpackPlugin({
                 chunks: ['embed'],
                 template: 'src/playground/index.ejs',
                 filename: 'embed.html',
-                title: 'Embedded Project - TurboWarp',
+                title: 'Embedded Project - MakerSNS ',
                 noTheme: true,
                 ...htmlWebpackPluginCommon
             }),
@@ -186,14 +195,14 @@ module.exports = [
                 chunks: ['addon-settings'],
                 template: 'src/playground/simple.ejs',
                 filename: 'addons.html',
-                title: 'Addon Settings - TurboWarp',
+                title: 'Addon Settings - MakerSNS ',
                 ...htmlWebpackPluginCommon
             }),
             new HtmlWebpackPlugin({
                 chunks: ['credits'],
                 template: 'src/playground/simple.ejs',
                 filename: 'credits.html',
-                title: 'TurboWarp Credits',
+                title: 'MakerSNS  Credits',
                 noSplash: true,
                 ...htmlWebpackPluginCommon
             }),

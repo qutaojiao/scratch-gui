@@ -18,7 +18,10 @@ import {
     SOUNDS_TAB_INDEX
 } from '../reducers/editor-tab';
 
+
 import {
+    openLoadingProject,
+    closeLoadingProject,
     closeCostumeLibrary,
     closeBackdropLibrary,
     closeTelemetryModal,
@@ -46,6 +49,48 @@ class GUI extends React.Component {
         setIsScratchDesktop(this.props.isScratchDesktop);
         this.props.onStorageInit(storage);
         this.props.onVmInit(this.props.vm);
+        this.isDefaultProjectLoaded = false;
+
+        window.scratch = window.scratch || {}
+        var that = this
+        document.addEventListener("loadProject",function(e){
+            that.loadProjectByURL(e.detail.url, e.detail.callback)
+        })
+        document.addEventListener("getProjectFile",function(e){
+            that.getProjectFile(e.detail.callback)
+        })
+        document.addEventListener("getProjectCover",function(e){    
+            that.getProjectCover(e.detail.callback)
+        })
+        document.addEventListener("getProjectCoverBlob",function(e){    
+            that.getProjectCoverBlob(e.detail.callback)
+        })
+
+        window.scratch.getProjectCover = (callback)=>{
+            var event = new CustomEvent('getProjectCover', {"detail": {callback: callback}});
+            document.dispatchEvent(event);
+        }
+
+        window.scratch.getProjectCoverBlob = (callback)=>{
+            var event = new CustomEvent('getProjectCoverBlob', {"detail": {callback: callback}});
+            document.dispatchEvent(event);
+        }
+        
+        window.scratch.getProjectFile = (callback)=>{
+            var event = new CustomEvent('getProjectFile', {"detail": {callback: callback}});
+            document.dispatchEvent(event);
+        }
+
+        window.scratch.loadProject = (url, callback)=>{
+            var event = new CustomEvent('loadProject', {"detail": {url: url,callback:callback }});
+            document.dispatchEvent(event);
+        }
+
+        if(window.scratchConfig && 'handleVmInitialized' in window.scratchConfig){
+            window.scratchConfig.handleVmInitialized(this.props.vm)
+        }
+        console.log("正在加载项目...");
+
     }
     componentDidUpdate (prevProps) {
         if (this.props.projectId !== prevProps.projectId && this.props.projectId !== null) {
@@ -55,8 +100,73 @@ class GUI extends React.Component {
             // this only notifies container when a project changes from not yet loaded to loaded
             // At this time the project view in www doesn't need to know when a project is unloaded
             this.props.onProjectLoaded();
+
+            // 新增
+            //加载项目回调
+            if(window.scratchConfig && 'handleProjectLoaded' in window.scratchConfig){
+                window.scratchConfig.handleProjectLoaded()
+            }
+            
+            //加载默认项目回调
+            if(!this.isDefaultProjectLoaded){
+                this.isDefaultProjectLoaded = true
+                if(window.scratchConfig && 'handleDefaultProjectLoaded' in window.scratchConfig){
+                    window.scratchConfig.handleDefaultProjectLoaded()
+                }
+            }    
         }
     }
+
+
+    // 增加
+    getProjectFile(callback){
+        this.props.vm.saveProjectSb3().then(res=>{
+            callback(res)
+        })          
+    }
+    getProjectCover (callback) {
+        this.props.vm.postIOData('video', {forceTransparentPreview: true});
+        this.props.vm.renderer.requestSnapshot(dataURI => {
+            this.props.vm.postIOData('video', {forceTransparentPreview: false});
+            callback(dataURI);
+        });
+        this.props.vm.renderer.draw();
+    }
+    getProjectCoverBlob(callback){
+        this.props.vm.renderer.draw()
+        let canvas = vm.renderer.canvas
+        canvas.toBlob(function(blob) {
+          callback(blob)
+        })
+    }
+    
+    async loadProjectByURL(url, callback){
+        console.log("从URL加载项目" + url)
+        // this.props.onLoadingStarted()
+        // this.props.vm.clear()
+        return await fetch(url).then(r => r.blob()).then(blob => {
+              const reader = new FileReader();
+              reader.onload = () => {
+                  this.props.vm.loadProject(reader.result).then(()=>{
+                    // this.props.onUpdateProjectTitle(projectName)
+                    //   this.props.onLoadedProject(this.props.loadingState, this.props.canSave);
+                    //   setTimeout(() => this.props.onSetProjectUnchanged());
+                    //   if (!this.props.isStarted) {
+                    //     setTimeout(() => this.props.vm.renderer.draw());    
+                    //   }
+                      callback()
+                  }).catch(e=>{
+                    callback(e)
+                  })
+              };
+              reader.readAsArrayBuffer(blob);
+        })
+        .catch(e=>{
+            callback(e)
+        });
+    }
+
+
     render () {
         if (this.props.isError) {
             throw new Error(
@@ -73,6 +183,8 @@ class GUI extends React.Component {
             onProjectLoaded,
             onStorageInit,
             onUpdateProjectId,
+            onLoadingFinished,
+            // onLoadingStarted,
             onVmInit,
             projectHost,
             projectId,
@@ -112,6 +224,8 @@ GUI.propTypes = {
     onSeeCommunity: PropTypes.func,
     onStorageInit: PropTypes.func,
     onUpdateProjectId: PropTypes.func,
+    onLoadingFinished: PropTypes.func,
+    // onLoadingStarted: PropTypes.func,
     onVmInit: PropTypes.func,
     projectHost: PropTypes.string,
     projectId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
@@ -146,6 +260,12 @@ const mapStateToProps = state => {
         isRtl: state.locales.isRtl,
         isShowingProject: getIsShowingProject(loadingState),
         loadingStateVisible: state.scratchGui.modals.loadingProject,
+        onLoadingFinished: (loadingState, success) => {
+            dispatch(onLoadedProject(loadingState, ownProps.canSave, success));
+            dispatch(closeLoadingProject());
+            dispatch(closeFileMenu());
+        },
+        // onLoadingStarted: () => dispatch(openLoadingProject()),
         projectId: state.scratchGui.projectState.projectId,
         soundsTabVisible: state.scratchGui.editorTab.activeTabIndex === SOUNDS_TAB_INDEX,
         targetIsStage: (
@@ -182,7 +302,7 @@ const WrappedGui = compose(
     LocalizationHOC,
     ErrorBoundaryHOC('Top Level App'),
     FontLoaderHOC,
-    // QueryParserHOC, // tw: HOC is unused
+    QueryParserHOC, // tw: HOC is unused
     ProjectFetcherHOC,
     TitledHOC,
     ProjectSaverHOC,

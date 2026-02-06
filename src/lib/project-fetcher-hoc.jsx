@@ -214,7 +214,8 @@ const ProjectFetcherHOC = function (WrappedComponent) {
         vm: PropTypes.instanceOf(VM)
     };
     ProjectFetcherComponent.defaultProps = {
-        assetHost: 'https://assets.scratch.mit.edu',
+        // assetHost: 'https://assets.scratch.mit.edu',
+        assetHost: 'https://static.qutaojiao.com',
         projectHost: 'https://projects.scratch.mit.edu'
     };
 

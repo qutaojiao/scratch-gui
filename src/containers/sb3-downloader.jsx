@@ -42,7 +42,8 @@ class SB3Downloader extends React.Component {
             'downloadProject',
             'saveAsNew',
             'saveToLastFile',
-            'saveToLastFileOrNew'
+            'saveToLastFileOrNew',
+            // 'saveFileYun'
         ]);
     }
     startedSaving () {
@@ -56,12 +57,15 @@ class SB3Downloader extends React.Component {
         }
     }
     downloadProject () {
+        // console.log("哈哈哈哈");
         if (!this.props.canSaveProject) {
             return;
         }
         this.startedSaving();
         this.props.saveProjectSb3().then(content => {
             this.finishedSaving();
+            console.log(`文件名：${this.props.projectFilename}`)
+            console.log(content);
             downloadBlob(this.props.projectFilename, content);
         });
     }
@@ -94,6 +98,58 @@ class SB3Downloader extends React.Component {
         }
         return this.saveAsNew();
     }
+
+    // 新增将数据保存提交到云服务器
+    // saveFileYun () {
+    //     console.log("哈哈哈哈");
+
+    //     //请求的url
+    //     const url="/requestdemo/login";
+    //     //请求的参数
+    //     const param={
+    //         name:"admin",
+    //         pwd:"123456"
+    //     };
+    //     //调用fetch
+    //     fetch(url,{
+    //         //请求方式
+    //         method:'POST',
+    //         //将请求的参数转成json
+    //         body:JSON.stringify(param) ,
+    //         //请求头
+    //         headers: {
+    //             'content-type': 'application/json'
+    //         }
+    //     // 请求的返回值
+    //     }).then(function (response) {
+    //         if(response.status===200){
+    //             response.json().then(function (data) {
+    //                 //获取请求的返回字段
+    //                 console.log(data);
+    //                 console.log(data.flag);
+    //                 console.log(data.message);
+    //                 console.log(data.data)
+    //             })
+    //         }else {
+    //             alert("出现一个问题");
+    //         }
+
+    //     })
+
+    //     if (!this.props.canSaveProject) {
+    //         return;
+    //     }
+    //     this.startedSaving();
+    //     this.props.saveProjectSb3().then(content => {
+    //         this.finishedSaving();
+    //         console.log(`文件名：${this.props.projectFilename}`)
+    //         console.log(content);
+    //         // downloadBlob(this.props.projectFilename, content);
+    //     });
+    // }
+
+
+
     async saveToHandle (handle) {
         if (!this.props.canSaveProject) {
             return;
@@ -131,7 +187,9 @@ class SB3Downloader extends React.Component {
                 saveAsNew: this.saveAsNew,
                 saveToLastFile: this.saveToLastFile,
                 saveToLastFileOrNew: this.saveToLastFileOrNew,
-                smartSave: this.saveToLastFileOrNew
+                // saveFileYun:this.saveFileYun,
+                // smartSave: this.saveFileYun
+                smartSave:this.downloadProject
             } : {
                 available: false,
                 smartSave: this.downloadProject
